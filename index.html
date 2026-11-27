@@ -92,6 +92,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;fl
 .edv{border-bottom:1px solid var(--line);padding:10px 0 16px}.edt{font-weight:500;margin:6px 0 0}.ed2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.edv .edck{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--fg)}.edv .edck input{width:auto;margin:0}.edv .btn{margin-top:6px}
 #adminbar{position:fixed;z-index:45;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#111;color:#fff;font-size:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#adminbar button{background:none;border:1px solid #fff;color:#fff;padding:7px 12px;font:inherit;cursor:pointer}
 body.editando{padding-bottom:70px}
+.tag-oc{position:absolute;left:8px;top:8px;background:var(--red);color:#fff;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px}.edinfo{font-size:12px;color:var(--muted);margin:6px 0}
 </style>
 </head>
 <body>
@@ -147,7 +148,7 @@ const MODELO=n=>String(n).replace(/\(\s*\d+\s*\)\s*$/,'').replace(/\(?\s*\b(kids
 const OCULTO=n=>/^(envio|envío|ofertas?\b)/i.test(String(n).trim());
 let MOD=[],F='Todos';
 async function cargar(){let docs=[],tok='';do{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/catalogo?pageSize=300&key=${KEY}${tok?'&pageToken='+tok:''}`);if(!r.ok)throw new Error(r.status);const j=await r.json();docs=docs.concat(j.documents||[]);tok=j.nextPageToken||''}while(tok);
- const g={};for(const d of docs){const f=d.fields||{};if(OCULTO(val(f.n)))continue;const o={n:val(f.n)||'',l:val(f.l)||'',c:val(f.c)||'',p:val(f.p)||0,t:val(f.t)||[],co:val(f.co)||[],f:val(f.f)||''};const m=MODELO(o.n);const k=m.toLowerCase();(g[k]??={nombre:m,cat:o.c,v:[],fotos:[],colores:new Set(),});const x=g[k];x.v.push({id:d.name.split('/').pop(),n:o.n,lraw:o.l,c:o.c,linea:LINEA(o.l,o.n),p:o.p,t:o.t});if(o.f)x.fotos.push(o.f);o.co.forEach(c=>x.colores.add(c));if(!x.cat&&o.c)x.cat=o.c}
+ const g={};const ED=document.body.classList.contains('editando');for(const d of docs){const f=d.fields||{};if(OCULTO(val(f.n)))continue;const oc=!!val(f.oculto);if(oc&&!ED)continue;const base={n:val(f.n)||'',l:val(f.l)||'',c:val(f.c)||'',p:val(f.p)||0};const o={n:val(f.ed_n)||base.n,l:val(f.ed_l)??base.l,c:val(f.ed_c)??base.c,p:val(f.ed_p)||base.p,t:val(f.t)||[],co:val(f.co)||[],f:val(f.f)||'',oc,base,mod:['ed_n','ed_l','ed_c','ed_p'].some(k=>f[k])};const m=MODELO(o.n);const k=m.toLowerCase();(g[k]??={nombre:m,cat:o.c,v:[],fotos:[],colores:new Set(),});const x=g[k];x.v.push({id:d.name.split('/').pop(),n:o.n,lraw:o.l,c:o.c,linea:LINEA(o.l,o.n),p:o.p,t:o.t,oc:o.oc,mod:o.mod,base:o.base});if(o.f)x.fotos.push(o.f);o.co.forEach(c=>x.colores.add(c));if(!x.cat&&o.c)x.cat=o.c}
  Object.values(g).forEach(x=>{if(x.v.some(v=>v.linea==='Teens'))x.v.forEach(v=>{if(!v.linea)v.linea='Kids'})});
  MOD=Object.values(g).map(x=>({...x,colores:[...x.colores],lineas:[...new Set(x.v.map(v=>v.linea).filter(Boolean))].sort((a,b)=>a==='Kids'?-1:1)})).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
  filtros();pintar()}
@@ -157,7 +158,7 @@ $('#q').addEventListener('input',pintar);
 const precios=m=>{const r={};m.v.forEach(v=>{const k=v.linea||'Precio';if(!r[k]||v.p<r[k])r[k]=v.p});const o={};['Kids','Teens','Precio'].forEach(k=>{if(k in r)o[k]=r[k]});return o};
 function pintar(){const q=$('#q').value.trim().toLowerCase();const l=MOD.filter(m=>(F==='Todos'||m.lineas.includes(F)||m.cat===F)&&(!q||(m.nombre+' '+m.colores.join(' ')+' '+m.cat).toLowerCase().includes(q)));
  $('#count').textContent=l.length+(l.length===1?' modelo':' modelos');
- $('#grid').innerHTML=l.length?l.map((m,i)=>{const pr=precios(m);return `<button class="card" data-i="${MOD.indexOf(m)}"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}" loading="lazy">`:PANT}</div><h3>${esc(m.nombre)}</h3>${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><strong>${money(v)}</strong></div>`).join('')}${m.colores.length?`<p class="colors">${esc(m.colores.join(' · '))}</p>`:''}</button>`}).join(''):'<p class="empty">No hay modelos que coincidan.</p>'}
+ $('#grid').innerHTML=l.length?l.map((m,i)=>{const pr=precios(m);return `<button class="card" data-i="${MOD.indexOf(m)}"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}" loading="lazy">`:PANT}${m.v.every(v=>v.oc)?'<span class="tag-oc">Oculto</span>':''}</div><h3>${esc(m.nombre)}</h3>${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><strong>${money(v)}</strong></div>`).join('')}${m.colores.length?`<p class="colors">${esc(m.colores.join(' · '))}</p>`:''}</button>`}).join(''):'<p class="empty">No hay modelos que coincidan.</p>'}
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)abrir(+c.dataset.i)});
 function abrir(i){const m=MOD[i];const pr=precios(m);const curva={Kids:'<div class="curve"><b>Kids</b><ul class="chips"><li class="opt">4</li><li class="opt">6</li><li>8</li><li>10</li><li>12</li><li>14</li><li>16</li></ul></div>',Teens:'<div class="curve"><b>Teens</b><ul class="chips"><li>12</li><li>14</li><li>16</li><li>18</li></ul></div>'};
  $('#mBody').innerHTML=`<div class="m-media"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}">`:PANT}</div></div><div class="m-info"><p class="m-cat">${esc(m.lineas.join(' · ')||m.cat||'Nayes Jeans')}</p><h2 id="mName">${esc(m.nombre)}</h2><div class="m-prices">${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)} · por prenda</span><strong>${money(v)}</strong></div>`).join('')}</div>${m.colores.length?`<p class="m-note">Colores: ${esc(m.colores.join(', '))}</p>`:''}<p class="m-note">Compra mínima: una curva de talles.</p>${m.lineas.map(l=>curva[l]||'').join('')}<a class="btn" href="${wa('¡Hola Nayes Jeans! Quiero pedir el modelo '+m.nombre+(m.lineas.length?' ('+m.lineas.join(' / ')+')':'')+'.')}" target="_blank" rel="noopener">Pedir este modelo por WhatsApp</a>${document.body.classList.contains('editando')?formEd(m):''}</div>`;
@@ -173,29 +174,30 @@ async function tok(){if(!SES)return null;if(Date.now()<SES.exp-60000)return SES.
 function enc(v){if(v===null||v===undefined)return{nullValue:null};if(typeof v==='boolean')return{booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(Array.isArray(v))return{arrayValue:{values:v.map(enc)}};return{stringValue:String(v)}}
 async function api(path,opt={}){const t=await tok();if(!t)throw new Error('sesion');const r=await fetch(DOCS+path,{...opt,headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'}});if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()}
 async function patch(path,obj){const q=Object.keys(obj).map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&');return api(path+'?'+q,{method:'PATCH',body:JSON.stringify({fields:Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,enc(v)]))})})}
-function salir(){SES=null;sessionStorage.removeItem('nj-ses');document.body.classList.remove('editando');$('#adminbar')?.remove()}
-function modoEd(){document.body.classList.add('editando');if(!$('#adminbar')){const b=document.createElement('div');b.id='adminbar';b.innerHTML='<span>Modo edición: tocá un modelo para cambiar nombre, línea, precio o si se muestra.</span><button type="button" id="edSalir">Salir</button>';document.body.append(b);$('#edSalir').onclick=salir}}
+function salir(){SES=null;sessionStorage.removeItem('nj-ses');document.body.classList.remove('editando');$('#adminbar')?.remove();cargar()}
+function modoEd(){document.body.classList.add('editando');if(!$('#adminbar')){const b=document.createElement('div');b.id='adminbar';b.innerHTML='<span>Modo edición: los cambios quedan solo en esta página.</span><button type="button" id="edSalir">Salir</button>';document.body.append(b);$('#edSalir').onclick=salir}}
 $('#edBtn').addEventListener('click',()=>{if(SES){modoEd();return}$('#login').hidden=false;$('#lgU').focus()});
 $('#lgX').addEventListener('click',()=>$('#login').hidden=true);
 $('#lgF').addEventListener('submit',async e=>{e.preventDefault();const u=$('#lgU').value.trim().toLowerCase().replace(/\s+/g,''),p=$('#lgP').value;$('#lgM').textContent='Entrando…';
  try{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:u.includes('@')?u:u+MAIL,password:p,returnSecureToken:true})});const j=await r.json();
   if(!r.ok){$('#lgM').textContent='Usuario o contraseña incorrectos.';return}
-  SES={id:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};sessionStorage.setItem('nj-ses',JSON.stringify(SES));$('#lgP').value='';$('#lgM').textContent='';$('#login').hidden=true;modoEd()}catch(x){$('#lgM').textContent='No se pudo entrar. Revisá la conexión.'}});
+  SES={id:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};sessionStorage.setItem('nj-ses',JSON.stringify(SES));$('#lgP').value='';$('#lgM').textContent='';$('#login').hidden=true;modoEd();cargar()}catch(x){$('#lgM').textContent='No se pudo entrar. Revisá la conexión.'}});
 if(SES)modoEd();
-function formEd(m){return `<div class="edbox"><h3>Editar</h3>${m.v.map(v=>`<form class="edv" data-id="${esc(v.id)}"><p class="edt">${esc(v.n)}</p>
+function formEd(m){return `<div class="edbox"><h3>Editar</h3><p class="edinfo">Estos cambios quedan <b>solo en esta página</b>. La app no cambia.</p>${m.v.map(v=>`<form class="edv" data-id="${esc(v.id)}"><p class="edt">${esc(v.n)}</p>
  <label>Nombre<input name="n" value="${esc(v.n)}" required></label>
  <div class="ed2"><label>Línea<select name="l">${['','Kids','Teens'].map(x=>`<option value="${x}" ${(v.lraw||'').toLowerCase()===x.toLowerCase()?'selected':''}>${x||'—'}</option>`).join('')}</select></label>
  <label>Precio<input name="p" inputmode="numeric" value="${v.p}"></label></div>
  <label>Categoría<input name="c" value="${esc(v.c||'')}"></label>
- <label class="edck"><input type="checkbox" name="show" checked> Mostrar en el catálogo</label>
- <button class="btn" type="submit">Guardar</button><span class="edmsg" role="status"></span></form>`).join('')}</div>`}
+ <label class="edck"><input type="checkbox" name="show" ${v.oc?'':'checked'}> Mostrar en el catálogo</label>
+ <button class="btn" type="submit">Guardar</button>${v.mod||v.oc?`<button type="button" class="lgx" style="margin-left:8px" data-reset="${esc(v.id)}">Volver a lo de la app</button>`:''}<span class="edmsg" role="status"></span>${v.mod?`<p class="edinfo">En la app: ${esc(v.base.n)} · ${v.base.l||'—'} · ${money(v.base.p)}</p>`:''}</form>`).join('')}</div>`}
 document.addEventListener('submit',async e=>{const f=e.target.closest('.edv');if(!f)return;e.preventDefault();const id=f.dataset.id,msg=f.querySelector('.edmsg');msg.textContent='Guardando…';
  const n=f.n.value.trim(),l=f.l.value,c=f.c.value.trim(),p=Math.round(+String(f.p.value).replace(/[^\d]/g,'')||0),show=f.show.checked;
- try{const d=await api('articulos/'+id);const pr=(val(d.fields?.precios)||[]).slice();pr[0]=p;
-  await patch('articulos/'+id,{nombre:n,linea:l,categoria:c,precios:pr,precio:p,catalogo:show});
-  if(show)await patch('catalogo/'+id,{n,l,c,p});else await api('catalogo/'+id,{method:'DELETE'});
-  msg.textContent='Guardado ✓';setTimeout(()=>{cerrarSinHist();cargar()},700)}
+ const v=MOD.flatMap(m=>m.v).find(x=>x.id===id)||{base:{}};const B=v.base;const ch={};if(n!==B.n)ch.ed_n=n;if(l!==(B.l||''))ch.ed_l=l;if(c!==(B.c||''))ch.ed_c=c;if(p!==B.p)ch.ed_p=p;if(!show)ch.oculto=true;
+ try{const ks=['ed_n','ed_l','ed_c','ed_p','oculto'];await api('catalogo/'+id+'?'+ks.map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify({fields:Object.fromEntries(Object.entries(ch).map(([k,x])=>[k,enc(x)]))})});msg.textContent='Guardado ✓';setTimeout(()=>{cerrarSinHist();cargar()},700)}
  catch(x){msg.textContent=x.message==='sesion'?'Tu sesión venció: entrá de nuevo.':'No se pudo guardar. Probá de nuevo.'}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-reset]');if(!b)return;const id=b.dataset.reset,f=b.closest('.edv'),msg=f.querySelector('.edmsg');msg.textContent='Volviendo a lo de la app…';
+ try{const ks=['ed_n','ed_l','ed_c','ed_p','oculto'];await api('catalogo/'+id+'?'+ks.map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify({fields:{}})});msg.textContent='Listo ✓';setTimeout(()=>{cerrarSinHist();cargar()},700)}
+ catch(x){msg.textContent='No se pudo. Probá de nuevo.'}});
 function cerrarSinHist(){if(!$('#modal').hidden)history.back()}
 
 cargar().catch(e=>{$('#grid').innerHTML='<p class="empty">No se pudo cargar el catálogo. Revisá tu conexión y volvé a intentar.</p>';console.warn(e)});
