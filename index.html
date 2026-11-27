@@ -148,17 +148,26 @@ const MODELO=n=>String(n).replace(/\(\s*\d+\s*\)\s*$/,'').replace(/\(?\s*\b(kids
 const OCULTO=n=>/^(envio|envío|ofertas?\b)/i.test(String(n).trim());
 let MOD=[],F='Todos';
 async function cargar(){let docs=[],tok='';do{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/catalogo?pageSize=300&key=${KEY}${tok?'&pageToken='+tok:''}`);if(!r.ok)throw new Error(r.status);const j=await r.json();docs=docs.concat(j.documents||[]);tok=j.nextPageToken||''}while(tok);
- const g={};const ED=document.body.classList.contains('editando');for(const d of docs){const f=d.fields||{};if(OCULTO(val(f.n)))continue;const oc=!!val(f.oculto);if(oc&&!ED)continue;const base={n:val(f.n)||'',l:val(f.l)||'',c:val(f.c)||'',p:val(f.p)||0};const o={n:val(f.ed_n)||base.n,l:val(f.ed_l)??base.l,c:val(f.ed_c)??base.c,p:val(f.ed_p)||base.p,t:val(f.t)||[],co:val(f.co)||[],f:val(f.f)||'',oc,base,mod:['ed_n','ed_l','ed_c','ed_p'].some(k=>f[k])};const m=MODELO(o.n);const k=m.toLowerCase();(g[k]??={nombre:m,cat:o.c,v:[],fotos:[],colores:new Set(),});const x=g[k];x.v.push({id:d.name.split('/').pop(),n:o.n,lraw:o.l,c:o.c,linea:LINEA(o.l,o.n),p:o.p,t:o.t,oc:o.oc,mod:o.mod,base:o.base});if(o.f)x.fotos.push(o.f);o.co.forEach(c=>x.colores.add(c));if(!x.cat&&o.c)x.cat=o.c}
+ const g={},MO={};const ED=document.body.classList.contains('editando');for(const d of docs){const f=d.fields||{};const did=d.name.split('/').pop();
+  if(did.startsWith('m_')){MO[val(f.k)||'']={id:did,n:val(f.n)||'',lin:val(f.lin)||'',pk:val(f.pk)||0,pt:val(f.pt)||0,c:val(f.c)||'',oc:!!val(f.oculto)};continue}
+  if(OCULTO(val(f.n)))continue;const oc=!!val(f.oculto);if(oc&&!ED)continue;const base={n:val(f.n)||'',l:val(f.l)||'',c:val(f.c)||'',p:val(f.p)||0};const o={n:val(f.ed_n)||base.n,l:val(f.ed_l)??base.l,c:val(f.ed_c)??base.c,p:val(f.ed_p)||base.p,t:val(f.t)||[],co:val(f.co)||[],f:val(f.f)||'',oc,base,mod:['ed_n','ed_l','ed_c','ed_p'].some(k=>f[k])};const m=MODELO(o.n);const k=m.toLowerCase();(g[k]??={nombre:m,cat:o.c,v:[],fotos:[],colores:new Set(),});const x=g[k];x.v.push({id:did,n:o.n,lraw:o.l,c:o.c,linea:LINEA(o.l,o.n),p:o.p,t:o.t,oc:o.oc,mod:o.mod,base:o.base});if(o.f)x.fotos.push(o.f);o.co.forEach(c=>x.colores.add(c));if(!x.cat&&o.c)x.cat=o.c}
  Object.values(g).forEach(x=>{if(x.v.some(v=>v.linea==='Teens'))x.v.forEach(v=>{if(!v.linea)v.linea='Kids'})});
- MOD=Object.values(g).map(x=>({...x,colores:[...x.colores],lineas:[...new Set(x.v.map(v=>v.linea).filter(Boolean))].sort((a,b)=>a==='Kids'?-1:1)})).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+ const ORD=a=>a.sort((a,b)=>a==='Kids'?-1:1);
+ let G=Object.entries(g).map(([k,x])=>{const o=MO[k]||null;const bl=ORD([...new Set(x.v.map(v=>v.linea).filter(Boolean))]);const lineas=o&&o.lin?(o.lin==='Ambas'?['Kids','Teens']:[o.lin]):bl.slice();
+  const m={...x,key:k,keys:[k],colores:[...x.colores],bn:x.nombre,bc:x.cat||'',bl,lineas,nombre:(o&&o.n)||x.nombre,cat:(o&&o.c)||x.cat,ov:o,ovs:o?[o]:[],pk:(o&&o.pk)||0,pt:(o&&o.pt)||0,oc:!!(o&&o.oc)||x.v.every(v=>v.oc)};return m});
+ if(!ED)G=G.filter(m=>!m.oc);
+ const J={};for(const m of G){const k=m.nombre.toLowerCase();const t=J[k];if(!t){J[k]=m;continue}
+  t.v=t.v.concat(m.v);t.fotos=t.fotos.concat(m.fotos);t.colores=[...new Set(t.colores.concat(m.colores))];t.lineas=ORD([...new Set(t.lineas.concat(m.lineas))]);t.bl=ORD([...new Set(t.bl.concat(m.bl))]);t.pk=t.pk||m.pk;t.pt=t.pt||m.pt;t.keys=t.keys.concat(m.keys);t.ovs=t.ovs.concat(m.ovs);t.cat=t.cat||m.cat;t.oc=t.oc&&m.oc}
+ MOD=Object.values(J).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
  filtros();pintar()}
 function filtros(){const cats=[...new Set(MOD.map(m=>m.cat).filter(Boolean))].sort();const fs=['Todos','Kids','Teens',...cats];$('#filters').innerHTML=fs.map(f=>`<button type="button" aria-pressed="${f===F}" data-f="${esc(f)}">${esc(f)}</button>`).join('')}
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F=b.dataset.f;filtros();pintar()});
 $('#q').addEventListener('input',pintar);
-const precios=m=>{const r={};m.v.forEach(v=>{const k=v.linea||'Precio';if(!r[k]||v.p<r[k])r[k]=v.p});const o={};['Kids','Teens','Precio'].forEach(k=>{if(k in r)o[k]=r[k]});return o};
+const precios=m=>{const r={};m.v.forEach(v=>{const k=v.linea||'Precio';if(!r[k]||v.p<r[k])r[k]=v.p});const ps=Object.values(r).filter(Boolean);const any=ps.length?Math.min(...ps):0;const o={};
+ if(m.lineas.length){m.lineas.forEach(l=>{const p=(l==='Kids'?m.pk:m.pt)||r[l]||r.Precio||any;if(p)o[l]=p})}else{['Kids','Teens','Precio'].forEach(k=>{if(k in r)o[k]=r[k]})}return o};
 function pintar(){const q=$('#q').value.trim().toLowerCase();const l=MOD.filter(m=>(F==='Todos'||m.lineas.includes(F)||m.cat===F)&&(!q||(m.nombre+' '+m.colores.join(' ')+' '+m.cat).toLowerCase().includes(q)));
  $('#count').textContent=l.length+(l.length===1?' modelo':' modelos');
- $('#grid').innerHTML=l.length?l.map((m,i)=>{const pr=precios(m);return `<button class="card" data-i="${MOD.indexOf(m)}"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}" loading="lazy">`:PANT}${m.v.every(v=>v.oc)?'<span class="tag-oc">Oculto</span>':''}</div><h3>${esc(m.nombre)}</h3>${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><strong>${money(v)}</strong></div>`).join('')}${m.colores.length?`<p class="colors">${esc(m.colores.join(' · '))}</p>`:''}</button>`}).join(''):'<p class="empty">No hay modelos que coincidan.</p>'}
+ $('#grid').innerHTML=l.length?l.map((m,i)=>{const pr=precios(m);return `<button class="card" data-i="${MOD.indexOf(m)}"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}" loading="lazy">`:PANT}${m.oc?'<span class="tag-oc">Oculto</span>':''}</div><h3>${esc(m.nombre)}</h3>${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><strong>${money(v)}</strong></div>`).join('')}${m.colores.length?`<p class="colors">${esc(m.colores.join(' · '))}</p>`:''}</button>`}).join(''):'<p class="empty">No hay modelos que coincidan.</p>'}
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)abrir(+c.dataset.i)});
 function abrir(i){const m=MOD[i];const pr=precios(m);const curva={Kids:'<div class="curve"><b>Kids</b><ul class="chips"><li class="opt">4</li><li class="opt">6</li><li>8</li><li>10</li><li>12</li><li>14</li><li>16</li></ul></div>',Teens:'<div class="curve"><b>Teens</b><ul class="chips"><li>12</li><li>14</li><li>16</li><li>18</li></ul></div>'};
  $('#mBody').innerHTML=`<div class="m-media"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}">`:PANT}</div></div><div class="m-info"><p class="m-cat">${esc(m.lineas.join(' · ')||m.cat||'Nayes Jeans')}</p><h2 id="mName">${esc(m.nombre)}</h2><div class="m-prices">${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)} · por prenda</span><strong>${money(v)}</strong></div>`).join('')}</div>${m.colores.length?`<p class="m-note">Colores: ${esc(m.colores.join(', '))}</p>`:''}<p class="m-note">Compra mínima: una curva de talles.</p>${m.lineas.map(l=>curva[l]||'').join('')}<a class="btn" href="${wa('¡Hola Nayes Jeans! Quiero pedir el modelo '+m.nombre+(m.lineas.length?' ('+m.lineas.join(' / ')+')':'')+'.')}" target="_blank" rel="noopener">Pedir este modelo por WhatsApp</a>${document.body.classList.contains('editando')?formEd(m):''}</div>`;
@@ -183,20 +192,33 @@ $('#lgF').addEventListener('submit',async e=>{e.preventDefault();const u=$('#lgU
   if(!r.ok){$('#lgM').textContent='Usuario o contraseña incorrectos.';return}
   SES={id:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};sessionStorage.setItem('nj-ses',JSON.stringify(SES));$('#lgP').value='';$('#lgM').textContent='';$('#login').hidden=true;modoEd();cargar()}catch(x){$('#lgM').textContent='No se pudo entrar. Revisá la conexión.'}});
 if(SES)modoEd();
-function formEd(m){return `<div class="edbox"><h3>Editar</h3><p class="edinfo">Estos cambios quedan <b>solo en esta página</b>. La app no cambia.</p>${m.v.map(v=>`<form class="edv" data-id="${esc(v.id)}"><p class="edt">${esc(v.n)}</p>
- <label>Nombre<input name="n" value="${esc(v.n)}" required></label>
- <div class="ed2"><label>Línea<select name="l">${['','Kids','Teens'].map(x=>`<option value="${x}" ${(v.lraw||'').toLowerCase()===x.toLowerCase()?'selected':''}>${x||'—'}</option>`).join('')}</select></label>
- <label>Precio<input name="p" inputmode="numeric" value="${v.p}"></label></div>
- <label>Categoría<input name="c" value="${esc(v.c||'')}"></label>
- <label class="edck"><input type="checkbox" name="show" ${v.oc?'':'checked'}> Mostrar en el catálogo</label>
- <button class="btn" type="submit">Guardar</button>${v.mod||v.oc?`<button type="button" class="lgx" style="margin-left:8px" data-reset="${esc(v.id)}">Volver a lo de la app</button>`:''}<span class="edmsg" role="status"></span>${v.mod?`<p class="edinfo">En la app: ${esc(v.base.n)} · ${v.base.l||'—'} · ${money(v.base.p)}</p>`:''}</form>`).join('')}</div>`}
-document.addEventListener('submit',async e=>{const f=e.target.closest('.edv');if(!f)return;e.preventDefault();const id=f.dataset.id,msg=f.querySelector('.edmsg');msg.textContent='Guardando…';
- const n=f.n.value.trim(),l=f.l.value,c=f.c.value.trim(),p=Math.round(+String(f.p.value).replace(/[^\d]/g,'')||0),show=f.show.checked;
- const v=MOD.flatMap(m=>m.v).find(x=>x.id===id)||{base:{}};const B=v.base;const ch={};if(n!==B.n)ch.ed_n=n;if(l!==(B.l||''))ch.ed_l=l;if(c!==(B.c||''))ch.ed_c=c;if(p!==B.p)ch.ed_p=p;if(!show)ch.oculto=true;
- try{const ks=['ed_n','ed_l','ed_c','ed_p','oculto'];await api('catalogo/'+id+'?'+ks.map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify({fields:Object.fromEntries(Object.entries(ch).map(([k,x])=>[k,enc(x)]))})});msg.textContent='Guardado ✓';setTimeout(()=>{cerrarSinHist();cargar()},700)}
+const MID=k=>'m_'+String(k).normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').slice(0,120);
+const NUM=x=>Math.round(+String(x||'').replace(/[^\d]/g,'')||0);
+function formEd(m){const pr=precios(m);const L=m.lineas.length===2?'Ambas':(m.lineas[0]||'Ambas');const cambiado=m.ovs.length||m.v.some(v=>v.mod||v.oc);
+ return `<div class="edbox"><h3>Editar</h3><p class="edinfo">Estos cambios quedan <b>solo en esta página</b>. La app no cambia.</p><form class="edm" data-i="${MOD.indexOf(m)}">
+ <label>Nombre<input name="n" value="${esc(m.nombre)}" required></label>
+ <label>Línea<select name="l">${[['Kids','Kids'],['Teens','Teens'],['Ambas','Kids y Teens']].map(([v,t])=>`<option value="${v}" ${L===v?'selected':''}>${t}</option>`).join('')}</select></label>
+ <div class="ed2"><label class="ed-pk">Precio Kids<input name="pk" inputmode="numeric" value="${pr.Kids||pr.Precio||pr.Teens||''}"></label><label class="ed-pt">Precio Teens<input name="pt" inputmode="numeric" value="${pr.Teens||pr.Precio||pr.Kids||''}"></label></div>
+ <label>Categoría<input name="c" value="${esc(m.cat||'')}"></label>
+ <label class="edck"><input type="checkbox" name="show" ${m.oc?'':'checked'}> Mostrar en el catálogo</label>
+ <p class="edinfo">Si un modelo aparece dos veces, poneles el mismo nombre y se juntan en uno.</p>
+ <button class="btn" type="submit">Guardar</button>${cambiado?'<button type="button" class="lgx" style="margin-left:8px" data-reset="1">Volver a lo de la app</button>':''}<span class="edmsg" role="status"></span>
+ ${cambiado?`<p class="edinfo">En la app: ${esc(m.v.map(v=>v.base.n+' · '+money(v.base.p)).join(' / '))}</p>`:''}</form></div>`}
+function verPrecios(f){const l=f.l.value;f.querySelector('.ed-pk').style.display=l==='Teens'?'none':'';f.querySelector('.ed-pt').style.display=l==='Kids'?'none':''}
+document.addEventListener('change',e=>{const f=e.target.closest('.edm');if(f&&e.target.name==='l')verPrecios(f)});
+new MutationObserver(()=>{const f=document.querySelector('#mBody .edm');if(f&&!f.dataset.v){f.dataset.v=1;verPrecios(f)}}).observe(document.body,{childList:true,subtree:true});
+const fields=o=>JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,x])=>[k,enc(x)]))});
+document.addEventListener('submit',async e=>{const f=e.target.closest('.edm');if(!f)return;e.preventDefault();const m=MOD[+f.dataset.i],msg=f.querySelector('.edmsg');msg.textContent='Guardando…';
+ const n=f.n.value.trim().replace(/\s+/g,' '),l=f.l.value,c=f.c.value.trim(),pk=NUM(f.pk.value),pt=NUM(f.pt.value),show=f.show.checked;
+ const base=precios({v:m.v,lineas:m.bl,pk:0,pt:0});const bL=m.bl.length===2?'Ambas':(m.bl[0]||'Ambas');
+ const d={k:m.key};if(n&&n!==m.bn)d.n=n;if(l!==bL)d.lin=l;if(c!==m.bc)d.c=c;if(l!=='Teens'&&pk&&pk!==(base.Kids||base.Precio))d.pk=pk;if(l!=='Kids'&&pt&&pt!==(base.Teens||base.Precio))d.pt=pt;if(!show)d.oculto=true;
+ try{if(Object.keys(d).length>1)await api('catalogo/'+MID(m.key),{method:'PATCH',body:fields(d)});else await api('catalogo/'+MID(m.key),{method:'DELETE'});
+  msg.textContent='Guardado ✓';setTimeout(()=>{cerrarSinHist();cargar()},700)}
  catch(x){msg.textContent=x.message==='sesion'?'Tu sesión venció: entrá de nuevo.':'No se pudo guardar. Probá de nuevo.'}});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-reset]');if(!b)return;const id=b.dataset.reset,f=b.closest('.edv'),msg=f.querySelector('.edmsg');msg.textContent='Volviendo a lo de la app…';
- try{const ks=['ed_n','ed_l','ed_c','ed_p','oculto'];await api('catalogo/'+id+'?'+ks.map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify({fields:{}})});msg.textContent='Listo ✓';setTimeout(()=>{cerrarSinHist();cargar()},700)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-reset]');if(!b)return;const f=b.closest('.edm'),m=MOD[+f.dataset.i],msg=f.querySelector('.edmsg');msg.textContent='Volviendo a lo de la app…';
+ try{for(const k of m.keys)await api('catalogo/'+MID(k),{method:'DELETE'});
+  const ks=['ed_n','ed_l','ed_c','ed_p','oculto'];for(const v of m.v)if(v.mod||v.oc)await api('catalogo/'+v.id+'?'+ks.map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',body:JSON.stringify({fields:{}})});
+  msg.textContent='Listo ✓';setTimeout(()=>{cerrarSinHist();cargar()},700)}
  catch(x){msg.textContent='No se pudo. Probá de nuevo.'}});
 function cerrarSinHist(){if(!$('#modal').hidden)history.back()}
 
