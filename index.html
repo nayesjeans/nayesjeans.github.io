@@ -82,6 +82,16 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;fl
 .m-info .btn{display:block;text-align:center;padding:15px 12px;margin-top:22px}
 @media(min-width:820px){.m-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding:28px 24px 48px;align-items:start}.m-info{padding:8px 0 0}.m-info h2{font-size:1.5rem}}
 @media(max-width:640px){.wordmark{height:54px}.head-right{width:100%;flex-direction:row;justify-content:space-between;align-items:center}.head-right .meta{text-align:left}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}.card h3{font-size:11px;letter-spacing:.06em}.row{font-size:11px;flex-wrap:wrap;gap:0 6px}}
+.edlink{margin-top:28px;text-align:center}.edlink button{background:none;border:0;color:var(--muted);font:inherit;font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;cursor:pointer}
+.lg{position:fixed;inset:0;z-index:70;background:rgba(17,17,17,.55);display:flex;align-items:center;justify-content:center;padding:16px}.lg[hidden]{display:none}
+.lgbox{background:#fff;width:100%;max-width:360px;padding:24px}.lgbox h2{font-family:var(--fd);font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:1rem;margin:0 0 6px}.lgbox p{color:var(--muted);margin:0 0 14px}
+.lgbox label,.edv label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 0}.lgbox input,.edv input,.edv select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:0;background:#fff;color:var(--fg);text-transform:none;letter-spacing:0}
+.lgacts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.lgx{background:none;border:1px solid var(--fg);padding:10px 16px;font:inherit;cursor:pointer}
+.edmsg{display:inline-block;margin-left:10px;font-size:12px;color:var(--red)}
+.edbox{margin-top:28px;border-top:2px solid var(--red);padding-top:12px}.edbox h3{font-family:var(--fd);font-weight:400;letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--red);margin:0}
+.edv{border-bottom:1px solid var(--line);padding:10px 0 16px}.edt{font-weight:500;margin:6px 0 0}.ed2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.edv .edck{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--fg)}.edv .edck input{width:auto;margin:0}.edv .btn{margin-top:6px}
+#adminbar{position:fixed;z-index:45;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#111;color:#fff;font-size:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#adminbar button{background:none;border:1px solid #fff;color:#fff;padding:7px 12px;font:inherit;cursor:pointer}
+body.editando{padding-bottom:70px}
 </style>
 </head>
 <body>
@@ -114,9 +124,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;fl
   <div class="buy-item"><h3>Envíos</h3><p>A todo el país, con el transporte de confianza del cliente. También entregamos en micros de Flores.</p><a class="btn" id="waBuy" href="#" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>
  </div>
  <div class="dots" aria-hidden="true"><i class="hex"></i><i class="hex"></i><i class="hex"></i></div>
+ <p class="edlink"><button type="button" id="edBtn">Editar catálogo</button></p>
 </section>
 </div>
 
+<div class="lg" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lgT"><form id="lgF" class="lgbox"><h2 id="lgT">Editar catálogo</h2><p>Entrá con el mismo usuario y contraseña de la app.</p><label>Usuario<input id="lgU" autocomplete="username" autocapitalize="none" placeholder="Ej: nayesjeans"></label><label>Contraseña<input id="lgP" type="password" autocomplete="current-password"></label><p id="lgM" class="edmsg" role="status"></p><div class="lgacts"><button type="button" class="lgx" id="lgX">Cancelar</button><button class="btn" type="submit">Entrar</button></div></form></div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mName">
  <div class="p-bar"><button class="p-back" id="back">← Volver al catálogo</button></div>
  <div class="m-panel" id="mBody"></div>
@@ -130,12 +142,12 @@ const money=n=>'$ '+Math.round(n).toLocaleString('es-AR');
 const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
 ['waTop','waBuy'].forEach(id=>$('#'+id).href=wa('¡Hola Nayes Jeans! Vi el catálogo y quiero hacer un pedido por mayor.'));$('#waNum').href=wa('¡Hola Nayes Jeans!');
 function val(v){if(!v)return null;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return +v.integerValue;if('doubleValue'in v)return v.doubleValue;if('booleanValue'in v)return v.booleanValue;if('arrayValue'in v)return (v.arrayValue.values||[]).map(val);if('nullValue'in v)return null;return null}
-const LINEA=(l,n)=>{const s=(l+' '+n).toUpperCase();return s.includes('TEEN')?'Teens':s.includes('KID')?'Kids':''};
+const LINEA=(l,n)=>{const L=String(l||'').toUpperCase();if(L.includes('TEEN'))return 'Teens';if(L.includes('KID'))return 'Kids';const s=String(n).toUpperCase();return s.includes('TEEN')?'Teens':s.includes('KID')?'Kids':''};
 const MODELO=n=>String(n).replace(/\(\s*\d+\s*\)\s*$/,'').replace(/\(?\s*\b(kids|teens|teen|kid)\b\s*\)?/ig,' ').replace(/\s+/g,' ').trim();
 const OCULTO=n=>/^(envio|envío|ofertas?\b)/i.test(String(n).trim());
 let MOD=[],F='Todos';
 async function cargar(){let docs=[],tok='';do{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/catalogo?pageSize=300&key=${KEY}${tok?'&pageToken='+tok:''}`);if(!r.ok)throw new Error(r.status);const j=await r.json();docs=docs.concat(j.documents||[]);tok=j.nextPageToken||''}while(tok);
- const g={};for(const d of docs){const f=d.fields||{};if(OCULTO(val(f.n)))continue;const o={n:val(f.n)||'',l:val(f.l)||'',c:val(f.c)||'',p:val(f.p)||0,t:val(f.t)||[],co:val(f.co)||[],f:val(f.f)||''};const m=MODELO(o.n);const k=m.toLowerCase();(g[k]??={nombre:m,cat:o.c,v:[],fotos:[],colores:new Set(),});const x=g[k];x.v.push({linea:LINEA(o.l,o.n),p:o.p,t:o.t});if(o.f)x.fotos.push(o.f);o.co.forEach(c=>x.colores.add(c));if(!x.cat&&o.c)x.cat=o.c}
+ const g={};for(const d of docs){const f=d.fields||{};if(OCULTO(val(f.n)))continue;const o={n:val(f.n)||'',l:val(f.l)||'',c:val(f.c)||'',p:val(f.p)||0,t:val(f.t)||[],co:val(f.co)||[],f:val(f.f)||''};const m=MODELO(o.n);const k=m.toLowerCase();(g[k]??={nombre:m,cat:o.c,v:[],fotos:[],colores:new Set(),});const x=g[k];x.v.push({id:d.name.split('/').pop(),n:o.n,lraw:o.l,c:o.c,linea:LINEA(o.l,o.n),p:o.p,t:o.t});if(o.f)x.fotos.push(o.f);o.co.forEach(c=>x.colores.add(c));if(!x.cat&&o.c)x.cat=o.c}
  Object.values(g).forEach(x=>{if(x.v.some(v=>v.linea==='Teens'))x.v.forEach(v=>{if(!v.linea)v.linea='Kids'})});
  MOD=Object.values(g).map(x=>({...x,colores:[...x.colores],lineas:[...new Set(x.v.map(v=>v.linea).filter(Boolean))].sort((a,b)=>a==='Kids'?-1:1)})).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
  filtros();pintar()}
@@ -148,10 +160,44 @@ function pintar(){const q=$('#q').value.trim().toLowerCase();const l=MOD.filter(
  $('#grid').innerHTML=l.length?l.map((m,i)=>{const pr=precios(m);return `<button class="card" data-i="${MOD.indexOf(m)}"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}" loading="lazy">`:PANT}</div><h3>${esc(m.nombre)}</h3>${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><strong>${money(v)}</strong></div>`).join('')}${m.colores.length?`<p class="colors">${esc(m.colores.join(' · '))}</p>`:''}</button>`}).join(''):'<p class="empty">No hay modelos que coincidan.</p>'}
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)abrir(+c.dataset.i)});
 function abrir(i){const m=MOD[i];const pr=precios(m);const curva={Kids:'<div class="curve"><b>Kids</b><ul class="chips"><li class="opt">4</li><li class="opt">6</li><li>8</li><li>10</li><li>12</li><li>14</li><li>16</li></ul></div>',Teens:'<div class="curve"><b>Teens</b><ul class="chips"><li>12</li><li>14</li><li>16</li><li>18</li></ul></div>'};
- $('#mBody').innerHTML=`<div class="m-media"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}">`:PANT}</div></div><div class="m-info"><p class="m-cat">${esc(m.lineas.join(' · ')||m.cat||'Nayes Jeans')}</p><h2 id="mName">${esc(m.nombre)}</h2><div class="m-prices">${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)} · por prenda</span><strong>${money(v)}</strong></div>`).join('')}</div>${m.colores.length?`<p class="m-note">Colores: ${esc(m.colores.join(', '))}</p>`:''}<p class="m-note">Compra mínima: una curva de talles.</p>${m.lineas.map(l=>curva[l]||'').join('')}<a class="btn" href="${wa('¡Hola Nayes Jeans! Quiero pedir el modelo '+m.nombre+(m.lineas.length?' ('+m.lineas.join(' / ')+')':'')+'.')}" target="_blank" rel="noopener">Pedir este modelo por WhatsApp</a></div>`;
+ $('#mBody').innerHTML=`<div class="m-media"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}">`:PANT}</div></div><div class="m-info"><p class="m-cat">${esc(m.lineas.join(' · ')||m.cat||'Nayes Jeans')}</p><h2 id="mName">${esc(m.nombre)}</h2><div class="m-prices">${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)} · por prenda</span><strong>${money(v)}</strong></div>`).join('')}</div>${m.colores.length?`<p class="m-note">Colores: ${esc(m.colores.join(', '))}</p>`:''}<p class="m-note">Compra mínima: una curva de talles.</p>${m.lineas.map(l=>curva[l]||'').join('')}<a class="btn" href="${wa('¡Hola Nayes Jeans! Quiero pedir el modelo '+m.nombre+(m.lineas.length?' ('+m.lineas.join(' / ')+')':'')+'.')}" target="_blank" rel="noopener">Pedir este modelo por WhatsApp</a>${document.body.classList.contains('editando')?formEd(m):''}</div>`;
  $('#modal').hidden=false;$('#modal').scrollTop=0;document.body.style.overflow='hidden';history.pushState({m:1},'');$('#back').focus()}
 function cerrar(){$('#modal').hidden=true;document.body.style.overflow=''}
 $('#back').addEventListener('click',()=>history.back());addEventListener('popstate',cerrar);addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)history.back()});
+/* ===== modo edición (solo con usuario y contraseña de la app) ===== */
+const MAIL='@nayes.local',DOCS=`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/`;
+let SES=null;try{SES=JSON.parse(sessionStorage.getItem('nj-ses')||'null')}catch(e){}
+async function tok(){if(!SES)return null;if(Date.now()<SES.exp-60000)return SES.id;
+ const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(SES.rt)});
+ if(!r.ok){salir();return null}const j=await r.json();SES={...SES,id:j.id_token,rt:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000};sessionStorage.setItem('nj-ses',JSON.stringify(SES));return SES.id}
+function enc(v){if(v===null||v===undefined)return{nullValue:null};if(typeof v==='boolean')return{booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(Array.isArray(v))return{arrayValue:{values:v.map(enc)}};return{stringValue:String(v)}}
+async function api(path,opt={}){const t=await tok();if(!t)throw new Error('sesion');const r=await fetch(DOCS+path,{...opt,headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'}});if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()}
+async function patch(path,obj){const q=Object.keys(obj).map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&');return api(path+'?'+q,{method:'PATCH',body:JSON.stringify({fields:Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,enc(v)]))})})}
+function salir(){SES=null;sessionStorage.removeItem('nj-ses');document.body.classList.remove('editando');$('#adminbar')?.remove()}
+function modoEd(){document.body.classList.add('editando');if(!$('#adminbar')){const b=document.createElement('div');b.id='adminbar';b.innerHTML='<span>Modo edición: tocá un modelo para cambiar nombre, línea, precio o si se muestra.</span><button type="button" id="edSalir">Salir</button>';document.body.append(b);$('#edSalir').onclick=salir}}
+$('#edBtn').addEventListener('click',()=>{if(SES){modoEd();return}$('#login').hidden=false;$('#lgU').focus()});
+$('#lgX').addEventListener('click',()=>$('#login').hidden=true);
+$('#lgF').addEventListener('submit',async e=>{e.preventDefault();const u=$('#lgU').value.trim().toLowerCase().replace(/\s+/g,''),p=$('#lgP').value;$('#lgM').textContent='Entrando…';
+ try{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:u.includes('@')?u:u+MAIL,password:p,returnSecureToken:true})});const j=await r.json();
+  if(!r.ok){$('#lgM').textContent='Usuario o contraseña incorrectos.';return}
+  SES={id:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};sessionStorage.setItem('nj-ses',JSON.stringify(SES));$('#lgP').value='';$('#lgM').textContent='';$('#login').hidden=true;modoEd()}catch(x){$('#lgM').textContent='No se pudo entrar. Revisá la conexión.'}});
+if(SES)modoEd();
+function formEd(m){return `<div class="edbox"><h3>Editar</h3>${m.v.map(v=>`<form class="edv" data-id="${esc(v.id)}"><p class="edt">${esc(v.n)}</p>
+ <label>Nombre<input name="n" value="${esc(v.n)}" required></label>
+ <div class="ed2"><label>Línea<select name="l">${['','Kids','Teens'].map(x=>`<option value="${x}" ${(v.lraw||'').toLowerCase()===x.toLowerCase()?'selected':''}>${x||'—'}</option>`).join('')}</select></label>
+ <label>Precio<input name="p" inputmode="numeric" value="${v.p}"></label></div>
+ <label>Categoría<input name="c" value="${esc(v.c||'')}"></label>
+ <label class="edck"><input type="checkbox" name="show" checked> Mostrar en el catálogo</label>
+ <button class="btn" type="submit">Guardar</button><span class="edmsg" role="status"></span></form>`).join('')}</div>`}
+document.addEventListener('submit',async e=>{const f=e.target.closest('.edv');if(!f)return;e.preventDefault();const id=f.dataset.id,msg=f.querySelector('.edmsg');msg.textContent='Guardando…';
+ const n=f.n.value.trim(),l=f.l.value,c=f.c.value.trim(),p=Math.round(+String(f.p.value).replace(/[^\d]/g,'')||0),show=f.show.checked;
+ try{const d=await api('articulos/'+id);const pr=(val(d.fields?.precios)||[]).slice();pr[0]=p;
+  await patch('articulos/'+id,{nombre:n,linea:l,categoria:c,precios:pr,precio:p,catalogo:show});
+  if(show)await patch('catalogo/'+id,{n,l,c,p});else await api('catalogo/'+id,{method:'DELETE'});
+  msg.textContent='Guardado ✓';setTimeout(()=>{cerrarSinHist();cargar()},700)}
+ catch(x){msg.textContent=x.message==='sesion'?'Tu sesión venció: entrá de nuevo.':'No se pudo guardar. Probá de nuevo.'}});
+function cerrarSinHist(){if(!$('#modal').hidden)history.back()}
+
 cargar().catch(e=>{$('#grid').innerHTML='<p class="empty">No se pudo cargar el catálogo. Revisá tu conexión y volvé a intentar.</p>';console.warn(e)});
 </script>
 </body>
