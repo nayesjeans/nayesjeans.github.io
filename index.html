@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nayes Jeans · Catálogo por mayor</title>
+<meta name="description" content="Jeans Kids (4 a 16) y Teens (12 a 18) por mayor. Pedí por WhatsApp.">
+<meta property="og:title" content="Nayes Jeans · Catálogo por mayor">
+<meta property="og:description" content="Jeans Kids y Teens por mayor · Pedí por WhatsApp">
+<meta property="og:image" content="https://nayesjeans.github.io/logo.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Jost:wght@300;400;500&display=swap">
+<style>
+:root{--bg:#fff;--fg:#111;--muted:#6e6e6e;--line:#e5e5e5;--panel:#f3f3f3;--red:#d3142c;--fd:"Jost","Helvetica Neue",Arial,sans-serif;--fb:"Inter","Helvetica Neue",Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--fb);font-weight:300;font-size:13px;line-height:1.5;padding:0 max(16px,env(safe-area-inset-left)) 48px max(16px,env(safe-area-inset-right))}
+.wrap{max-width:1180px;margin:0 auto}
+.hex{display:inline-block;width:9px;height:10px;background:var(--red);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);flex:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 0;border-bottom:1px solid var(--line)}
+.wordmark{height:68px;width:auto;display:block}
+.head-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.meta{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:right}
+.meta b{font-weight:500;color:var(--red)}
+.btn{display:inline-block;padding:11px 18px;border:1px solid var(--red);background:var(--red);color:#fff;font-family:var(--fd);font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.btn:hover{background:transparent;color:var(--red)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.lines{display:flex;flex-wrap:wrap;gap:6px 40px;padding:18px 0;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.lines span{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.lines b{font-weight:500;color:var(--fg)}
+.maplink{color:inherit;text-decoration:none;border-bottom:1px solid var(--muted)}
+.search{padding-top:22px}
+.search input{width:100%;max-width:440px;font:inherit;font-size:16px;font-weight:300;letter-spacing:.04em;color:var(--fg);background:transparent;border:0;border-bottom:1px solid var(--fg);border-radius:0;padding:8px 0;outline:none;-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:6px 26px;padding-top:16px}
+.filters button{font-family:var(--fd);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);background:none;border:0;border-bottom:1px solid transparent;padding:4px 0;cursor:pointer}
+.filters button[aria-pressed="true"]{color:var(--fg);border-bottom-color:var(--red)}
+.count{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:28px 12px}
+.card{display:block;width:100%;min-width:0;cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;align-self:start}
+.thumb{position:relative;overflow:hidden;background:var(--panel);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb svg{width:46%;height:auto;opacity:.35}
+.tag-out{position:absolute;left:8px;top:8px;background:#111;color:#fff;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px}
+.card.out img,.card.out .row{opacity:.5}
+.card h3{font-family:var(--fd);font-weight:400;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:10px 0 4px;line-height:1.35}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--muted)}
+.row strong{font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums}
+.colors{margin:2px 0 0;font-size:11px;color:var(--muted);line-height:1.4}
+.empty{grid-column:1/-1;margin:20px 0;color:var(--muted)}
+.load{grid-column:1/-1;color:var(--muted);padding:40px 0;text-align:center;letter-spacing:.1em;text-transform:uppercase;font-size:11px}
+.buy{margin-top:56px;border-top:1px solid var(--line);padding-top:28px}
+.buy-head{display:flex;align-items:center;gap:8px 14px;margin-bottom:24px}
+.buy-head h2,.m-info h2{font-family:var(--fd);font-weight:400;letter-spacing:.24em;text-transform:uppercase;margin:0}
+.buy-head h2{font-size:1.05rem}
+.buy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px 36px}
+.buy-item{border-top:1px solid var(--fg);padding-top:14px;min-width:0}
+.buy-item h3{font-family:var(--fd);font-weight:400;font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 10px}
+.buy-item p{margin:0 0 8px;color:var(--muted);font-size:13px;line-height:1.6}
+.curve{display:flex;align-items:center;gap:12px;margin:10px 0}
+.curve b{width:48px;flex:none;font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.chips li{min-width:28px;text-align:center;font-size:12px;padding:2px 6px;border:1px solid var(--fg);font-variant-numeric:tabular-nums}
+.chips li.opt{border:1px dashed var(--muted);color:var(--muted)}
+.dots{display:flex;gap:8px;margin-top:36px}
+.modal{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.modal[hidden]{display:none}
+.p-bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 16px}
+.p-back{border:0;background:none;font:inherit;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);cursor:pointer;padding:10px 0}
+.m-panel{max-width:980px;margin:0 auto}
+.m-media .thumb{aspect-ratio:3/4}
+.m-info{padding:22px 16px 48px}
+.m-cat{margin:0 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.m-info h2{font-size:1.25rem;letter-spacing:.12em;margin-bottom:16px;line-height:1.25}
+.m-out{margin:-6px 0 14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.m-prices .row{font-size:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.m-prices .row strong{font-size:16px}
+.m-note{margin:10px 0 18px;font-size:12px;color:var(--muted)}
+.m-info .btn{display:block;text-align:center;padding:15px 12px;margin-top:22px}
+@media(min-width:820px){.m-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding:28px 24px 48px;align-items:start}.m-info{padding:8px 0 0}.m-info h2{font-size:1.5rem}}
+@media(max-width:640px){.wordmark{height:54px}.head-right{width:100%;flex-direction:row;justify-content:space-between;align-items:center}.head-right .meta{text-align:left}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}.card h3{font-size:11px;letter-spacing:.06em}.row{font-size:11px;flex-wrap:wrap;gap:0 6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <img class="wordmark" src="logo.png" alt="Nayes Jeans">
+ <div class="head-right">
+  <div class="meta">Venta por <b>mayor</b><br>Kids 4 a 16 · Teens 12 a 18</div>
+  <a class="btn" id="waTop" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+ </div>
+</header>
+<div class="lines">
+ <span><i class="hex"></i>Local <a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Bogot%C3%A1+3355%2C+Flores%2C+Buenos+Aires" target="_blank" rel="noopener"><b>Bogotá 3355, local 1</b></a></span>
+ <span><i class="hex"></i>Lun a vie <b>8 a 16:30</b> · Sáb <b>8 a 13</b></span>
+ <span><i class="hex"></i>WhatsApp <a class="maplink" id="waNum" href="#" target="_blank" rel="noopener"><b>11 2578-2621</b></a></span>
+</div>
+<div class="search"><input id="q" type="search" placeholder="Buscar modelo, color…" aria-label="Buscar en el catálogo" autocomplete="off"></div>
+<div class="filters" id="filters" role="group" aria-label="Filtrar"></div>
+<p class="count" id="count" aria-live="polite"></p>
+<div class="grid" id="grid"><div class="load">Cargando catálogo…</div></div>
+
+<section class="buy" aria-labelledby="buyT">
+ <div class="buy-head"><i class="hex"></i><h2 id="buyT">Cómo comprar</h2></div>
+ <div class="buy-grid">
+  <div class="buy-item"><h3>Compra mínima</h3><p>Una curva de talles por modelo.</p>
+   <div class="curve"><b>Kids</b><ul class="chips"><li class="opt">4</li><li class="opt">6</li><li>8</li><li>10</li><li>12</li><li>14</li><li>16</li></ul></div>
+   <div class="curve"><b>Teens</b><ul class="chips"><li>12</li><li>14</li><li>16</li><li>18</li></ul></div>
+   <p style="font-size:12px">En Kids la curva se puede llevar a partir del 8.</p></div>
+  <div class="buy-item"><h3>Formas de pago</h3><p>Efectivo o transferencia.</p></div>
+  <div class="buy-item"><h3>Envíos</h3><p>A todo el país, con el transporte de confianza del cliente. También entregamos en micros de Flores.</p><a class="btn" id="waBuy" href="#" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>
+ </div>
+ <div class="dots" aria-hidden="true"><i class="hex"></i><i class="hex"></i><i class="hex"></i></div>
+</section>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mName">
+ <div class="p-bar"><button class="p-back" id="back">← Volver al catálogo</button></div>
+ <div class="m-panel" id="mBody"></div>
+</div>
+
+<script>
+const PROJ='nayes-jeans',KEY='AIzaSyBivERy0Jcng2pFMuzBznS_9yRmh7XKZMo',WA='5491125782621';
+const PANT='<svg viewBox="0 0 24 24" fill="#666" aria-hidden="true"><path d="M7 2h10l1 20h-4.5L12 9l-1.5 13H6z"/></svg>';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$ '+Math.round(n).toLocaleString('es-AR');
+const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+['waTop','waBuy'].forEach(id=>$('#'+id).href=wa('¡Hola Nayes Jeans! Vi el catálogo y quiero hacer un pedido por mayor.'));$('#waNum').href=wa('¡Hola Nayes Jeans!');
+function val(v){if(!v)return null;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return +v.integerValue;if('doubleValue'in v)return v.doubleValue;if('booleanValue'in v)return v.booleanValue;if('arrayValue'in v)return (v.arrayValue.values||[]).map(val);if('nullValue'in v)return null;return null}
+const LINEA=(l,n)=>{const s=(l+' '+n).toUpperCase();return s.includes('TEEN')?'Teens':s.includes('KID')?'Kids':''};
+const MODELO=n=>String(n).replace(/\(?\s*(kids|teens|teen|kid)\s*\)?/ig,' ').replace(/\s+/g,' ').trim();
+let MOD=[],F='Todos';
+async function cargar(){let docs=[],tok='';do{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/catalogo?pageSize=300&key=${KEY}${tok?'&pageToken='+tok:''}`);if(!r.ok)throw new Error(r.status);const j=await r.json();docs=docs.concat(j.documents||[]);tok=j.nextPageToken||''}while(tok);
+ const g={};for(const d of docs){const f=d.fields||{};const o={n:val(f.n)||'',l:val(f.l)||'',c:val(f.c)||'',p:val(f.p)||0,s:!!val(f.s),t:val(f.t)||[],co:val(f.co)||[],f:val(f.f)||''};const m=MODELO(o.n);const k=m.toLowerCase();(g[k]??={nombre:m,cat:o.c,v:[],fotos:[],colores:new Set(),stock:false});const x=g[k];x.v.push({linea:LINEA(o.l,o.n),p:o.p,s:o.s,t:o.t});if(o.f)x.fotos.push(o.f);o.co.forEach(c=>x.colores.add(c));x.stock=x.stock||o.s;if(!x.cat&&o.c)x.cat=o.c}
+ MOD=Object.values(g).map(x=>({...x,colores:[...x.colores],lineas:[...new Set(x.v.map(v=>v.linea).filter(Boolean))].sort((a,b)=>a==='Kids'?-1:1)})).sort((a,b)=>(b.stock-a.stock)||a.nombre.localeCompare(b.nombre,'es'));
+ filtros();pintar()}
+function filtros(){const cats=[...new Set(MOD.map(m=>m.cat).filter(Boolean))].sort();const fs=['Todos','Kids','Teens',...cats];$('#filters').innerHTML=fs.map(f=>`<button type="button" aria-pressed="${f===F}" data-f="${esc(f)}">${esc(f)}</button>`).join('')}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F=b.dataset.f;filtros();pintar()});
+$('#q').addEventListener('input',pintar);
+const precios=m=>{const r={};m.v.forEach(v=>{const k=v.linea||'Precio';if(!r[k]||v.p<r[k])r[k]=v.p});return r};
+function pintar(){const q=$('#q').value.trim().toLowerCase();const l=MOD.filter(m=>(F==='Todos'||m.lineas.includes(F)||m.cat===F)&&(!q||(m.nombre+' '+m.colores.join(' ')+' '+m.cat).toLowerCase().includes(q)));
+ $('#count').textContent=l.length+(l.length===1?' modelo':' modelos');
+ $('#grid').innerHTML=l.length?l.map((m,i)=>{const pr=precios(m);return `<button class="card ${m.stock?'':'out'}" data-i="${MOD.indexOf(m)}"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}" loading="lazy">`:PANT}${m.stock?'':'<span class="tag-out">Sin stock</span>'}</div><h3>${esc(m.nombre)}</h3>${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><strong>${money(v)}</strong></div>`).join('')}${m.colores.length?`<p class="colors">${esc(m.colores.join(' · '))}</p>`:''}</button>`}).join(''):'<p class="empty">No hay modelos que coincidan.</p>'}
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)abrir(+c.dataset.i)});
+function abrir(i){const m=MOD[i];const pr=precios(m);const curva={Kids:'<div class="curve"><b>Kids</b><ul class="chips"><li class="opt">4</li><li class="opt">6</li><li>8</li><li>10</li><li>12</li><li>14</li><li>16</li></ul></div>',Teens:'<div class="curve"><b>Teens</b><ul class="chips"><li>12</li><li>14</li><li>16</li><li>18</li></ul></div>'};
+ $('#mBody').innerHTML=`<div class="m-media"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}">`:PANT}</div></div><div class="m-info"><p class="m-cat">${esc(m.lineas.join(' · ')||m.cat||'Nayes Jeans')}</p><h2 id="mName">${esc(m.nombre)}</h2>${m.stock?'':'<p class="m-out">Sin stock por ahora</p>'}<div class="m-prices">${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)} · por prenda</span><strong>${money(v)}</strong></div>`).join('')}</div>${m.colores.length?`<p class="m-note">Colores: ${esc(m.colores.join(', '))}</p>`:''}<p class="m-note">Compra mínima: una curva de talles.</p>${m.lineas.map(l=>curva[l]||'').join('')}<a class="btn" href="${wa('¡Hola Nayes Jeans! Quiero pedir el modelo '+m.nombre+(m.lineas.length?' ('+m.lineas.join(' / ')+')':'')+'.')}" target="_blank" rel="noopener">Pedir este modelo por WhatsApp</a></div>`;
+ $('#modal').hidden=false;$('#modal').scrollTop=0;document.body.style.overflow='hidden';history.pushState({m:1},'');$('#back').focus()}
+function cerrar(){$('#modal').hidden=true;document.body.style.overflow=''}
+$('#back').addEventListener('click',()=>history.back());addEventListener('popstate',cerrar);addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)history.back()});
+cargar().catch(e=>{$('#grid').innerHTML='<p class="empty">No se pudo cargar el catálogo. Revisá tu conexión y volvé a intentar.</p>';console.warn(e)});
+</script>
+</body>
+</html>
