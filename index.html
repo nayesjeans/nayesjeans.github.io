@@ -142,7 +142,7 @@ async function cargar(){let docs=[],tok='';do{const r=await fetch(`https://fires
 function filtros(){const cats=[...new Set(MOD.map(m=>m.cat).filter(Boolean))].sort();const fs=['Todos','Kids','Teens',...cats];$('#filters').innerHTML=fs.map(f=>`<button type="button" aria-pressed="${f===F}" data-f="${esc(f)}">${esc(f)}</button>`).join('')}
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F=b.dataset.f;filtros();pintar()});
 $('#q').addEventListener('input',pintar);
-const precios=m=>{const r={};m.v.forEach(v=>{const k=v.linea||'Precio';if(!r[k]||v.p<r[k])r[k]=v.p});return r};
+const precios=m=>{const r={};m.v.forEach(v=>{const k=v.linea||'Precio';if(!r[k]||v.p<r[k])r[k]=v.p});const o={};['Kids','Teens','Precio'].forEach(k=>{if(k in r)o[k]=r[k]});return o};
 function pintar(){const q=$('#q').value.trim().toLowerCase();const l=MOD.filter(m=>(F==='Todos'||m.lineas.includes(F)||m.cat===F)&&(!q||(m.nombre+' '+m.colores.join(' ')+' '+m.cat).toLowerCase().includes(q)));
  $('#count').textContent=l.length+(l.length===1?' modelo':' modelos');
  $('#grid').innerHTML=l.length?l.map((m,i)=>{const pr=precios(m);return `<button class="card" data-i="${MOD.indexOf(m)}"><div class="thumb">${m.fotos[0]?`<img src="${m.fotos[0]}" alt="${esc(m.nombre)}" loading="lazy">`:PANT}</div><h3>${esc(m.nombre)}</h3>${Object.entries(pr).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><strong>${money(v)}</strong></div>`).join('')}${m.colores.length?`<p class="colors">${esc(m.colores.join(' · '))}</p>`:''}</button>`}).join(''):'<p class="empty">No hay modelos que coincidan.</p>'}
